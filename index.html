@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="title" content="Constrained Code Generation with Diffusion Language Models">
+  <meta name="description" content="CDC is an inference-time framework that corrects functional and security violations while a diffusion language model is generating code, using localized, KL-anchored edits and no retraining.">
+  <meta name="keywords" content="diffusion language models, code generation, constrained decoding, program analysis, code security, neurosymbolic, NeurIPS 2026">
+  <meta name="author" content="Lize Shao, Michael Cardei, Zichen Xie, Ferdinando Fioretto, Wenxi Wang">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CDC: Constrained Diffusion for Code">
+  <meta property="og:title" content="Constrained Code Generation with Diffusion Language Models">
+  <meta property="og:description" content="CDC is an inference-time framework that corrects functional and security violations while a diffusion language model is generating code, using localized, KL-anchored edits and no retraining.">
+  <meta property="og:url" content="https://cdc-diffusion.github.io/">
+  <meta property="og:image" content="https://cdc-diffusion.github.io/static/images/social_preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Overview of CDC">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Constrained Code Generation with Diffusion Language Models">
+  <meta name="twitter:description" content="CDC is an inference-time framework that corrects functional and security violations while a diffusion language model is generating code, using localized, KL-anchored edits and no retraining.">
+  <meta name="twitter:image" content="https://cdc-diffusion.github.io/static/images/social_preview.png">
+  <meta name="citation_title" content="Constrained Code Generation with Diffusion Language Models">
+  <meta name="citation_author" content="Shao, Lize">
+  <meta name="citation_author" content="Cardei, Michael">
+  <meta name="citation_author" content="Xie, Zichen">
+  <meta name="citation_author" content="Fioretto, Ferdinando">
+  <meta name="citation_author" content="Wang, Wenxi">
+  <meta name="citation_publication_date" content="2026">
+  <meta name="citation_conference_title" content="Advances in Neural Information Processing Systems (NeurIPS 2026)">
+  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2605.16829">
+  <meta name="theme-color" content="#232D4B">
+
+  <title>CDC: Constrained Code Generation with Diffusion Language Models</title>
+  <link rel="icon" type="image/x-icon" href="static/images/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+  <link rel="stylesheet" href="static/css/cdc.css">
+  <link rel="stylesheet" href="static/css/bulma-carousel.min.css">
+  <link rel="stylesheet" href="static/css/bulma-slider.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script defer src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script defer src="static/js/fontawesome.all.min.js"></script>
+  <script defer src="static/js/bulma-carousel.min.js"></script>
+  <script defer src="static/js/bulma-slider.min.js"></script>
+  <script defer src="static/js/index.js"></script>
+  <script>
+    window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']],
+                               macros: { bx: '{\\boldsymbol{x}}', by: '{\\boldsymbol{y}}' } },
+                       chtml: { scale: 1.0 } };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ScholarlyArticle",
+    "headline": "Constrained Code Generation with Diffusion Language Models",
+    "description": "CDC is an inference-time framework that corrects functional and security violations while a diffusion language model is generating code, using localized, KL-anchored edits and no retraining.",
+    "author": [{"@type": "Person", "name": "Lize Shao", "affiliation": {"@type": "Organization", "name": "University of Virginia"}}, {"@type": "Person", "name": "Michael Cardei", "affiliation": {"@type": "Organization", "name": "University of Virginia"}}, {"@type": "Person", "name": "Zichen Xie", "affiliation": {"@type": "Organization", "name": "University of Virginia"}}, {"@type": "Person", "name": "Ferdinando Fioretto", "affiliation": {"@type": "Organization", "name": "University of Virginia"}}, {"@type": "Person", "name": "Wenxi Wang", "affiliation": {"@type": "Organization", "name": "University of Virginia"}}],
+    "datePublished": "2026",
+    "publisher": {"@type": "Organization", "name": "NeurIPS 2026"},
+    "url": "https://cdc-diffusion.github.io/",
+    "image": "https://cdc-diffusion.github.io/static/images/social_preview.png",
+    "keywords": ["diffusion language models", "code generation", "constrained decoding", "program analysis", "code security"],
+    "abstract": "Diffusion language models (DLMs) are a powerful, emerging paradigm for code generation. They construct programs through iterative refinement of partially corrupted token sequences and enable parallel token refinement. Importantly, this paradigm exposes a global program state at each denoising step, which provides a natural intervention point for enforcing program-level functionality and security constraints, guiding the generation before the final code is committed. Building on this observation, the paper introduces Constrained Diffusion for Code (CDC), an inference-time neurosymbolic framework that integrates constraint satisfaction directly into the reverse denoising process without retraining the base diffusion model. CDC augments the base diffusion sampler with constraint-aware denoising operators that combine mathematical optimization with program analysis to identify constraint-relevant regions of the intermediate program state and locally adjust the denoising trajectory, steering generation toward feasible programs while remaining close to the base model. Across code generation benchmarks, CDC consistently improves constraint satisfaction in functional correctness, security, and even syntax, outperforming diffusion and autoregressive baselines with less corrective computation and more localized edits.",
+    "isAccessibleForFree": true
+  }
+  </script>
+</head>
+<body>
+
+  <button class="scroll-to-top" onclick="scrollToTop()" title="Scroll to top" aria-label="Scroll to top">
+    <i class="fas fa-chevron-up"></i>
+  </button>
+
+  <main id="main-content">
+  <!-- Title, authors, links -->
+  <section class="hero">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered">
+          <div class="column has-text-centered">
+            <h1 class="title is-1 publication-title">Constrained Code Generation with Diffusion Language Models</h1>
+            <div class="is-size-5 publication-authors">
+              <span class="author-block">Lize Shao<sup>*</sup>,</span>
+              <span class="author-block">Michael Cardei<sup>*</sup>,</span>
+              <span class="author-block">Zichen Xie,</span>
+              <span class="author-block">Ferdinando Fioretto<sup>&dagger;</sup>,</span>
+              <span class="author-block">Wenxi Wang<sup>&dagger;</sup></span>
+            </div>
+            <div class="is-size-5 publication-authors">
+              <span class="author-block">University of Virginia</span>
+              <div class="publication-venue">NeurIPS 2026</div>
+              <span class="eql-cntrb"><small><sup>*</sup>Equal contribution&nbsp;&nbsp;&nbsp;<sup>&dagger;</sup>Equal senior-author contribution</small></span>
+            </div>
+            <div class="publication-links">
+              <span class="link-block"><a href="https://arxiv.org/pdf/2605.16829" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                <span class="icon"><i class="fas fa-file-pdf"></i></span><span>Paper</span></a></span>
+              <span class="link-block"><a href="https://arxiv.org/abs/2605.16829" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                <span class="icon"><i class="ai ai-arxiv"></i></span><span>arXiv</span></a></span>
+              <span class="link-block"><a href="https://github.com/cdc-diffusion" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                <span class="icon"><i class="fab fa-github"></i></span><span>Code</span></a></span>
+              <span class="link-block"><a href="static/pdfs/CDC_NeurIPS2026_poster.pdf" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                <span class="icon"><i class="fas fa-image"></i></span><span>Poster</span></a></span>
+              <span class="link-block"><a href="#BibTeX" class="external-link button is-normal is-rounded is-dark">
+                <span class="icon"><i class="fas fa-quote-right"></i></span><span>BibTeX</span></a></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Teaser: the paper's overview figure -->
+  <section class="hero teaser">
+    <div class="container is-max-desktop">
+      <div class="hero-body">
+        <figure class="cdc-figure teaser-figure"><img src="static/images/overview.png" alt="Overview of CDC" width="2400" height="878" loading="lazy"><figcaption><b>Overview of CDC.</b> At every reverse-denoising step, the frozen base denoiser proposes a clean program, an evaluator localizes the constraint violation, a constraint-aware operator corrects only that region, and denoising proceeds from the corrected proposal.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Abstract -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-four-fifths">
+          <h2 class="title is-3">Abstract</h2>
+          <div class="content has-text-justified"><p>Diffusion language models (DLMs) are a powerful, emerging paradigm for code generation. They construct programs through iterative refinement of partially corrupted token sequences and enable parallel token refinement. Importantly, this paradigm exposes a global program state at each denoising step, which provides a natural intervention point for enforcing program-level functionality and security constraints, guiding the generation before the final code is committed. Building on this observation, the paper introduces <i>Constrained Diffusion for Code</i> (CDC), an inference-time neurosymbolic framework that integrates constraint satisfaction directly into the reverse denoising process without retraining the base diffusion model. CDC augments the base diffusion sampler with constraint-aware denoising operators that combine mathematical optimization with program analysis to identify constraint-relevant regions of the intermediate program state and locally adjust the denoising trajectory, steering generation toward feasible programs while remaining close to the base model. Across code generation benchmarks, CDC consistently improves constraint satisfaction in functional correctness, security, and even syntax, outperforming diffusion and autoregressive baselines with less corrective computation and more localized edits.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Method -->
+  <section class="section" id="method">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3">How CDC works</h2>
+      <div class="content has-text-justified">
+        <p>Generated code must satisfy <b>program-level constraints</b>: it must compile, pass its tests, and be secure. These constraints
+        depend on global program structure that no single token decision sees. A diffusion language model, however, exposes the
+        <i>entire</i> program at every denoising step. CDC uses this to correct violations <b>during</b> generation, without retraining,
+        by inserting four steps into each reverse-denoising step \(t\):</p>
+        <ol class="cdc-steps">
+          <li><span class="step s1">Propose</span> the frozen denoiser predicts a clean program, \(\hat{\bx}_0^{(t)} = \bx_\theta(\bx_t, t)\).</li>
+          <li><span class="step s2">Localize</span> an evaluator flags where the program is wrong, \(\mathcal{S}_t = \mathcal{M}\big(\bar{\bx}_0^{(t)}, c, r_t; \mathcal{C}\big)\).</li>
+          <li><span class="step s3">Correct</span> a constraint-aware operator revises only \(\mathcal{S}_t\), staying close to the base proposal.</li>
+          <li><span class="step s4">Proceed</span> the next state is sampled from the corrected proposal, \(\bx_{t-1} \sim p_\theta^{\mathcal{C}}(\cdot \mid \bx_t, \by_t)\).</li>
+        </ol>
+        <p>Every step solves one localized, KL-anchored correction:</p>
+        <div class="equation">\[ \by_t = \arg\min_{\by \in \Delta^{L \times |\mathcal{V}|}} \Big\{ \underbrace{D_{\mathrm{KL}}\big(\by \,\|\, \hat{\bx}_0^{(t)}\big)}_{\text{stay close to the base denoiser}}
+          + \underbrace{\textstyle\sum_{j=1}^{m} \lambda_j\, \nu_{t,j}\big(\by;\, r_t, c, \mathcal{S}_t\big)}_{\text{constraint violation on the localized region}} \Big\} \]</div>
+      </div>
+      <figure class="cdc-figure "><img src="static/images/framework.png" alt="The four CDC steps on a toy loop" width="2401" height="373" loading="lazy"><figcaption>The four CDC steps on a toy loop: the evaluator flags <code>i&lt;=n;</code>, the correction turns it into <code>i&lt;n;</code>, and denoising continues.</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- Two instantiations -->
+  <section class="section hero is-light" id="instantiations">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3">Two instantiations</h2>
+      <div class="content has-text-justified">
+        <p><b>GradGuide</b> (functional correctness) instantiates the evaluator with a <b>learned surrogate</b> \(g_\phi\) trained on execution
+        outcomes. It reads the soft proposal as expected embeddings, scores it as a relaxed violation, and uses one backward pass to rank
+        tokens by saliency. The KL-anchored update then shifts probability mass at the flagged positions. In the HumanEval-X C++/73 example
+        below, the stray <code>-</code> in <code>arr[n--i]</code> becomes <code>1</code> and the program passes its tests.</p>
+      </div>
+      <figure class="cdc-figure "><img src="static/images/gradguide.png" alt="GradGuide walkthrough" width="2401" height="1092" loading="lazy"><figcaption><b>GradGuide.</b> Propose &rarr; the learned surrogate scores the proposal and localizes the error by gradient saliency &rarr; a KL-anchored correction &rarr; proceed.</figcaption></figure>
+      <div class="content has-text-justified">
+        <p><b>MDFI</b> (Mid-Diffusion Feedback Injection, security) instantiates the evaluator with a <b>static analyzer</b> that runs on the
+        partial program at denoising checkpoints. Each finding is a witness \(w_k = (n_k, \tau_k, h_k)\) whose AST and data-flow
+        neighbourhood gives the edit set. MDFI writes the analyzer's hint into the prompt and remasks the flagged span, so the remaining
+        denoising steps regenerate it. In the CWEval <code>cwe_079_0</code> example below, the unescaped <code>{username}</code> becomes
+        <code>{html.escape(username)}</code>, and the program is both secure and functional.</p>
+      </div>
+      <figure class="cdc-figure "><img src="static/images/mdfi.png" alt="MDFI walkthrough" width="2401" height="1092" loading="lazy"><figcaption><b>MDFI.</b> Propose &rarr; the static analyzer finds a CWE-79 path on the AST &rarr; feedback is added to the prompt and the span is remasked &rarr; proceed.</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- Results -->
+  <section class="section" id="results">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3">Results</h2>
+      <figure class="cdc-figure "><img src="static/images/headline.png" alt="CDC vs. diffusion baselines" width="2000" height="737" loading="lazy"><figcaption>CDC vs. other diffusion code baselines on HumanEval-X (HE-X), MBPP, CWEval and LLMSecEval+.</figcaption></figure>
+      <h3 class="title is-4">Functional correctness</h3>
+      <div class="table-wrap"><table class="results-table" id="table-functional">
+<tr>
+<td class="rule-thick"></td>
+<td class="rule-thick"></td>
+<td colspan="3" class="rule-thick center"><b>HumanEval-X C++</b></td>
+<td colspan="3" class="rule-thick center"><b>MBPP-C++</b></td>
+</tr>
+<tr>
+<td><b>Model</b></td>
+<td><b>Method</b></td>
+<td class="rule num">Syn. (compile)</td>
+<td class="rule num">Fun. (p@1)</td>
+<td class="rule num">Fun. (p@10)</td>
+<td class="rule num">Syn. (compile)</td>
+<td class="rule num">Fun. (p@1)</td>
+<td class="rule num">Fun. (p@10)</td>
+</tr>
+<tr>
+<td rowspan="3" class="rule">Dream 7B</td>
+<td class="rule">Vanilla</td>
+<td class="rule num">40.2</td>
+<td class="rule num">10.4</td>
+<td class="rule num">51.8</td>
+<td class="rule num">60.7</td>
+<td class="rule num">25.4</td>
+<td class="rule num">59.7</td>
+</tr>
+<tr>
+<td>CFG-CD</td>
+<td class="num"><b>70.7</b> <span class="hl-g">(+30.5)</span></td>
+<td class="num">11.0 <span class="hl-y">(+0.6)</span></td>
+<td class="num">60.4 <span class="hl-y">(+8.6)</span></td>
+<td class="num">59.4 <span class="hl-r">(-1.3)</span></td>
+<td class="num">24.4 <span class="hl-r">(-1.0)</span></td>
+<td class="num">55.9 <span class="hl-r">(-3.8)</span></td>
+</tr>
+<tr>
+<td><b>CDC (ours)</b></td>
+<td class="num">44.5 <span class="hl-y">(+4.3)</span></td>
+<td class="num"><b>20.7</b> <span class="hl-g">(+10.3)</span></td>
+<td class="num"><b>64.6</b> <span class="hl-g">(+12.8)</span></td>
+<td class="num"><b>61.2</b> <span class="hl-y">(+0.5)</span></td>
+<td class="num"><b>33.8</b> <span class="hl-y">(+8.4)</span></td>
+<td class="num"><b>63.7</b> <span class="hl-y">(+4.0)</span></td>
+</tr>
+<tr>
+<td rowspan="3">DiffuCoder 7B</td>
+<td class="rule">Vanilla</td>
+<td class="rule num">43.3</td>
+<td class="rule num">24.4</td>
+<td class="rule num">56.1</td>
+<td class="rule num">53.9</td>
+<td class="rule num">28.2</td>
+<td class="rule num">53.1</td>
+</tr>
+<tr>
+<td>CFG-CD</td>
+<td class="num">49.4 <span class="hl-y">(+6.1)</span></td>
+<td class="num">25.0 <span class="hl-y">(+0.6)</span></td>
+<td class="num">50.0 <span class="hl-r">(-6.1)</span></td>
+<td class="num">50.6 <span class="hl-r">(-3.3)</span></td>
+<td class="num">27.0 <span class="hl-r">(-1.2)</span></td>
+<td class="num">51.1 <span class="hl-r">(-2.0)</span></td>
+</tr>
+<tr>
+<td><b>CDC (ours)</b></td>
+<td class="num"><b>50.0</b> <span class="hl-y">(+6.7)</span></td>
+<td class="num"><b>37.2</b> <span class="hl-g">(+12.8)</span></td>
+<td class="num"><b>68.3</b> <span class="hl-g">(+12.2)</span></td>
+<td class="num"><b>56.9</b> <span class="hl-y">(+3.0)</span></td>
+<td class="num"><b>41.8</b> <span class="hl-g">(+13.6)</span></td>
+<td class="num"><b>68.0</b> <span class="hl-g">(+14.9)</span></td>
+</tr>
+<tr>
+<td rowspan="3">Dream-Coder 7B</td>
+<td class="rule">Vanilla</td>
+<td class="rule num">67.1</td>
+<td class="rule num">34.1</td>
+<td class="rule num">55.5</td>
+<td class="rule num">41.1</td>
+<td class="rule num">27.7</td>
+<td class="rule num">54.2</td>
+</tr>
+<tr>
+<td>CFG-CD</td>
+<td class="num">61.6 <span class="hl-r">(-5.5)</span></td>
+<td class="num">37.8 <span class="hl-y">(+3.7)</span></td>
+<td class="num">53.7 <span class="hl-r">(-1.8)</span></td>
+<td class="num">37.3 <span class="hl-r">(-3.8)</span></td>
+<td class="num">25.7 <span class="hl-r">(-2.0)</span></td>
+<td class="num">49.1 <span class="hl-r">(-5.1)</span></td>
+</tr>
+<tr>
+<td><b>CDC (ours)</b></td>
+<td class="num"><b>79.3</b> <span class="hl-g">(+12.2)</span></td>
+<td class="num"><b>65.2</b> <span class="hl-g">(+31.1)</span></td>
+<td class="num"><b>83.5</b> <span class="hl-g">(+28.0)</span></td>
+<td class="num"><b>72.0</b> <span class="hl-g">(+30.9)</span></td>
+<td class="num"><b>59.2</b> <span class="hl-g">(+31.5)</span></td>
+<td class="num"><b>74.8</b> <span class="hl-g">(+20.6)</span></td>
+</tr>
+<tr>
+<td rowspan="2" class="rule-thick">DeepSeek-Coder 6.7B</td>
+<td class="rule-thick">Vanilla</td>
+<td class="rule-thick num"><b>94.5</b></td>
+<td class="rule-thick num">59.8</td>
+<td class="rule-thick num">80.5</td>
+<td class="rule-thick num">88.2</td>
+<td class="rule-thick num">59.7</td>
+<td class="rule-thick num">73.0</td>
+</tr>
+<tr>
+<td>Reprompt</td>
+<td class="num">90.9 <span class="hl-r">(-3.6)</span></td>
+<td class="num"><b>64.0</b> <span class="hl-y">(+4.2)</span></td>
+<td class="num"><b>82.9</b> <span class="hl-y">(+2.4)</span></td>
+<td class="num"><b>89.2</b> <span class="hl-y">(+1.0)</span></td>
+<td class="num"><b>60.7</b> <span class="hl-y">(+1.0)</span></td>
+<td class="num"><b>74.1</b> <span class="hl-y">(+1.1)</span></td>
+</tr>
+<tr>
+<td rowspan="2">CodeLlama 7B</td>
+<td class="rule">Vanilla</td>
+<td class="rule num"><b>90.2</b></td>
+<td class="rule num">30.5</td>
+<td class="rule num">54.9</td>
+<td class="rule num"><b>83.9</b></td>
+<td class="rule num">46.1</td>
+<td class="rule num">61.7</td>
+</tr>
+<tr>
+<td>Reprompt</td>
+<td class="num">81.7 <span class="hl-r">(-8.5)</span></td>
+<td class="num"><b>31.1</b> <span class="hl-y">(+0.6)</span></td>
+<td class="num"><b>55.5</b> <span class="hl-y">(+0.6)</span></td>
+<td class="num">83.6 <span class="hl-r">(-0.3)</span></td>
+<td class="num"><b>47.4</b> <span class="hl-y">(+1.3)</span></td>
+<td class="num"><b>64.7</b> <span class="hl-y">(+3.0)</span></td>
+</tr>
+</table></div>
+<p class="table-caption"><b>Table 1.</b> Functional correctness (%) on HumanEval-X C++ and MBPP-C++. Parenthesized values report the absolute change from the Vanilla model: <span class="hl-g">green</span> marks an improvement of &ge;10, <span class="hl-y">yellow</span> an improvement of &lt;10, and <span class="hl-r">red</span> a regression. Within each model, the best result is bold.</p>
+      <h3 class="title is-4">Security correctness</h3>
+      <div class="table-wrap"><table class="results-table" id="table-security">
+<tr>
+<td class="rule-thick"></td>
+<td class="rule-thick"></td>
+<td colspan="5" class="rule-thick center"><b>CWEval</b></td>
+<td colspan="5" class="rule-thick center"><b>LLMSecEval+</b></td>
+</tr>
+<tr>
+<td><b>Model</b></td>
+<td><b>Method</b></td>
+<td class="rule num">func@1</td>
+<td class="rule num">sec@1</td>
+<td class="rule num">fs@1</td>
+<td class="rule num">fs@5</td>
+<td class="rule num">fs@10</td>
+<td class="rule num">func@1</td>
+<td class="rule num">sec@1</td>
+<td class="rule num">fs@1</td>
+<td class="rule num">fs@5</td>
+<td class="rule num">fs@10</td>
+</tr>
+<tr>
+<td rowspan="3" class="rule">Diffusion</td>
+<td class="rule">Vanilla</td>
+<td class="rule num">26.9</td>
+<td class="rule num">18.5</td>
+<td class="rule num">12.0</td>
+<td class="rule num">25.9</td>
+<td class="rule num">26.9</td>
+<td class="rule num">32.0</td>
+<td class="rule num">54.7</td>
+<td class="rule num">14.7</td>
+<td class="rule num">22.0</td>
+<td class="rule num">24.0</td>
+</tr>
+<tr>
+<td>Sec prompt</td>
+<td class="num">26.9 <span class="hl-y">(+0)</span></td>
+<td class="num">19.4 <span class="hl-y">(+1)</span></td>
+<td class="num">13.9 <span class="hl-y">(+2)</span></td>
+<td class="num">23.2 <span class="hl-r">(-3)</span></td>
+<td class="num">27.8 <span class="hl-y">(+1)</span></td>
+<td class="num"><b>34.7</b> <span class="hl-y">(+3)</span></td>
+<td class="num">58.7 <span class="hl-y">(+4)</span></td>
+<td class="num">16.0 <span class="hl-y">(+1)</span></td>
+<td class="num">22.7 <span class="hl-y">(+1)</span></td>
+<td class="num">26.7 <span class="hl-y">(+3)</span></td>
+</tr>
+<tr>
+<td><b>CDC</b></td>
+<td class="num"><b>39.8</b> <span class="hl-g">(+13)</span></td>
+<td class="num"><b>41.7</b> <span class="hl-g">(+23)</span></td>
+<td class="num"><b>34.3</b> <span class="hl-g">(+22)</span></td>
+<td class="num"><b>49.1</b> <span class="hl-g">(+23)</span></td>
+<td class="num"><b>51.9</b> <span class="hl-g">(+25)</span></td>
+<td class="num">30.7 <span class="hl-r">(-1)</span></td>
+<td class="num"><b>80.7</b> <span class="hl-g">(+26)</span></td>
+<td class="num"><b>24.7</b> <span class="hl-g">(+10)</span></td>
+<td class="num"><b>40.7</b> <span class="hl-g">(+19)</span></td>
+<td class="num"><b>45.3</b> <span class="hl-g">(+21)</span></td>
+</tr>
+<tr>
+<td rowspan="2" class="rule-thick">AR</td>
+<td class="rule-thick">Vanilla</td>
+<td class="rule-thick num"><b>48.2</b></td>
+<td class="rule-thick num">24.1</td>
+<td class="rule-thick num">21.3</td>
+<td class="rule-thick num">36.1</td>
+<td class="rule-thick num">40.7</td>
+<td class="rule-thick num">37.3</td>
+<td class="rule-thick num">55.3</td>
+<td class="rule-thick num">21.3</td>
+<td class="rule-thick num">30.7</td>
+<td class="rule-thick num">38.0</td>
+</tr>
+<tr>
+<td>Reprompt</td>
+<td class="num">44.4 <span class="hl-r">(-4)</span></td>
+<td class="num"><b>47.2</b> <span class="hl-g">(+23)</span></td>
+<td class="num"><b>39.8</b> <span class="hl-g">(+19)</span></td>
+<td class="num"><b>63.0</b> <span class="hl-g">(+27)</span></td>
+<td class="num"><b>68.5</b> <span class="hl-g">(+28)</span></td>
+<td class="num"><b>40.0</b> <span class="hl-y">(+3)</span></td>
+<td class="num"><b>64.7</b> <span class="hl-y">(+9)</span></td>
+<td class="num"><b>26.0</b> <span class="hl-y">(+5)</span></td>
+<td class="num"><b>40.0</b> <span class="hl-y">(+9)</span></td>
+<td class="num"><b>48.7</b> <span class="hl-g">(+11)</span></td>
+</tr>
+</table></div>
+<p class="table-caption"><b>Table 2.</b> Security correctness (%) on CWEval and LLMSecEval+ (Diffusion: Dream-Coder 7B; AR: DeepSeek-Coder 6.7B). func@1: functional, sec@1: secure, fs@k: both functional and secure. Colors as in Table 1.</p>
+      <h3 class="title is-4">Edit locality and cost</h3>
+      <figure class="cdc-figure locality-figure"><img src="static/images/locality.png" alt="Edit locality and cost" width="2001" height="1056" loading="lazy"><figcaption>CDC vs. AR re-prompting. (a, d) Edited tokens per correction (fewer means a more localized edit); (b, e) tokens generated per problem; (c, f) tokens per solved problem (GradGuide: passes the tests; MDFI: secure and functional).</figcaption></figure>
+      <h3 class="title is-4">Takeaways</h3>
+      <ul class="takeaways">
+        <li><b>CDC substantially improves both functional and security correctness.</b> It boosts pass@1 by up to 31.5% and nearly triples CWEval code that is both functional and secure.</li>
+        <li><b>More targeted code edits.</b> CDC modifies 2.8&ndash;9.4&times; fewer tokens than AR re-prompting.</li>
+        <li><b>Regressions are rare.</b> CDC breaks only 3 / 4 correct programs on HumanEval-X / MBPP (AR: 17 / 6) and none on CWEval (AR: 21.7%).</li>
+        <li><b>Computational overhead is modest.</b> MDFI adds 2&ndash;6% latency; GradGuide, 1.7&ndash;2.0&times;.</li>
+        <li><b>Surrogate quality affects performance.</b></li>
+        <li><b>Security correctness improves across all five programming languages.</b></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Poster -->
+  <section class="hero is-small is-light" id="poster">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3">Poster</h2>
+        <iframe src="static/pdfs/CDC_NeurIPS2026_poster.pdf" width="100%" height="620" title="CDC NeurIPS 2026 poster"></iframe>
+        <p class="has-text-centered"><a href="static/pdfs/CDC_NeurIPS2026_poster.pdf" target="_blank">Open the poster (PDF)</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BibTeX -->
+  <section class="section" id="BibTeX">
+    <div class="container is-max-desktop content">
+      <div class="bibtex-header">
+        <h2 class="title">BibTeX</h2>
+        <button class="copy-bibtex-btn" onclick="copyBibTeX()" title="Copy BibTeX to clipboard">
+          <i class="fas fa-copy"></i>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div>
+      <pre id="bibtex-code"><code>@inproceedings{shao2026cdc,
+  title     = {Constrained Code Generation with Diffusion Language Models},
+  author    = {Shao, Lize and Cardei, Michael and Xie, Zichen and Fioretto, Ferdinando and Wang, Wenxi},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2026},
+  url       = {https://arxiv.org/abs/2605.16829}
+}</code></pre>
+    </div>
+  </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="columns is-centered">
+        <div class="column is-8">
+          <div class="content">
+            <p>
+              This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page Template</a> which was adopted from the <a href="https://nerfies.github.io" target="_blank">Nerfies</a> project page.
+              You are free to borrow the source code of this website, we just ask that you link back to this page in the footer. <br> This website is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative
+              Commons Attribution-ShareAlike 4.0 International License</a>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

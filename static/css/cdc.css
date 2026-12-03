@@ -1,0 +1,30 @@
+/* CDC additions to the template's index.css */
+:root { --cdc-navy: #232D4B; --cdc-orange: #E57200; --s1: #172033; --s2: #D55E00; --s3: #2B6CB0; --s4: #009E73; }
+.publication-title { color: var(--cdc-navy); }
+.publication-venue { font-weight: 700; color: var(--cdc-orange); margin: 0.2rem 0 0.1rem; }
+.cdc-figure { margin: 1.5rem 0; text-align: center; }
+.cdc-figure img { width: 100%; height: auto; border-radius: 8px; }
+.cdc-figure figcaption { font-size: 0.95rem; color: var(--text-secondary); margin-top: 0.6rem; text-align: left; }
+.teaser-figure img { box-shadow: var(--shadow-md); }
+.locality-figure img { max-width: 900px; }
+.equation { overflow-x: auto; margin: 0.5rem 0 1rem; }
+ol.cdc-steps { list-style: none; margin-left: 0 !important; padding-left: 0; }
+ol.cdc-steps li { margin: 0.45rem 0; }
+.step { display: inline-block; min-width: 6.2rem; font-weight: 700; color: white; border-radius: 999px; padding: 0.05rem 0.7rem;
+        margin-right: 0.6rem; font-size: 0.92rem; text-align: center; }
+.step.s1 { background: var(--s1); } .step.s2 { background: var(--s2); } .step.s3 { background: var(--s3); } .step.s4 { background: var(--s4); }
+.table-wrap { overflow-x: auto; margin: 0.8rem 0 0.4rem; }
+table.results-table { border-collapse: collapse; font-size: 0.86rem; margin: 0 auto; white-space: nowrap; }
+table.results-table td { padding: 0.22rem 0.5rem; border: none; vertical-align: middle; }
+table.results-table td.center { text-align: center; }
+table.results-table tr:first-child td { border-top: 2px solid #222; }
+table.results-table tr:last-child td { border-bottom: 2px solid #222; }
+table.results-table td.rule { border-top: 1px solid #888; }
+table.results-table td.rule-thick { border-top: 2px solid #222; }
+table.results-table td.rule-double { border-top: 3px double #555; }
+.hl-g { background: #d9ffd9; } .hl-y { background: #ffffb3; } .hl-r { background: #ffd9d9; }
+.table-caption { font-size: 0.92rem; color: var(--text-secondary); margin-bottom: 1.8rem; }
+ul.takeaways { margin-left: 1.2rem; }
+ul.takeaways li { margin: 0.4rem 0; }
+ul.takeaways li::marker { color: var(--cdc-orange); }
+h3.title.is-4 { margin-top: 1.8rem; color: var(--cdc-navy); }
